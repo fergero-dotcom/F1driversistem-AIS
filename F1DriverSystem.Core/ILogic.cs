@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace F1DriverSystem.Core
@@ -7,6 +8,11 @@ namespace F1DriverSystem.Core
     /// </summary>
     public interface ILogic
     {
+        /// <summary>
+        /// Возникает после успешного добавления, изменения или удаления гонщика.
+        /// </summary>
+        event EventHandler DriversChanged;
+
         /// <summary>
         /// Добавляет нового гонщика.
         /// </summary>

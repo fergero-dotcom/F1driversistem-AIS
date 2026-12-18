@@ -16,6 +16,9 @@ namespace F1DriverSystem.Core
         private readonly IRepository<Driver> repository;
         private readonly IDriverAnalyticsService analytics;
 
+        /// <summary>Возникает после успешного изменения данных о гонщиках.</summary>
+        public event EventHandler DriversChanged;
+
         /// <summary>Получает зависимости через конструктор; репозиторий принадлежит указанной единице работы.</summary>
         /// <param name="repository">Репозиторий гонщиков.</param>
         /// <param name="unitOfWork">Единица работы, фиксирующая изменения репозитория.</param>
@@ -59,12 +62,18 @@ namespace F1DriverSystem.Core
                    !string.IsNullOrWhiteSpace(team) && points >= 0;
         }
 
+        private void OnDriversChanged()
+        {
+            DriversChanged?.Invoke(this, EventArgs.Empty);
+        }
+
         /// <summary>Добавляет гонщика и сохраняет изменения; возвращает false при некорректных данных.</summary>
         public bool AddDriver(string name, string team, int points)
         {
             if (!IsValid(name, team, points)) return false;
             repository.Add(new Driver(GetNextAvailableId(), name.Trim(), team.Trim(), points));
             unitOfWork.Save();
+            OnDriversChanged();
             return true;
         }
 
@@ -84,7 +93,11 @@ namespace F1DriverSystem.Core
         public bool DeleteDriver(int id)
         {
             bool deleted = repository.Delete(id);
-            if (deleted) unitOfWork.Save();
+            if (deleted)
+            {
+                unitOfWork.Save();
+                OnDriversChanged();
+            }
             return deleted;
         }
 
@@ -93,7 +106,11 @@ namespace F1DriverSystem.Core
         {
             if (!IsValid(name, team, points) || id <= 0) return false;
             bool updated = repository.Update(new Driver(id, name.Trim(), team.Trim(), points));
-            if (updated) unitOfWork.Save();
+            if (updated)
+            {
+                unitOfWork.Save();
+                OnDriversChanged();
+            }
             return updated;
         }
 
