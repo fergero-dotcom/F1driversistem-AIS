@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Ninject" Version="3.3.6" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\F1DriverSystem.Shared\F1DriverSystem.Shared.csproj" />
+    <ProjectReference Include="..\F1DriverSystem.Core\F1DriverSystem.Core.csproj" />
+    <ProjectReference Include="..\F1DriverSystem.Models\F1DriverSystem.Models.csproj" />
+  </ItemGroup>
+</Project>
