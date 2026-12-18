@@ -15,6 +15,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "F1DriverSystem.Tests", "F1D
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "F1DriverSystem.WinFormsApp", "F1DriverSystem.WinFormsApp\F1DriverSystem.WinFormsApp.csproj", "{72DE66DE-F5C3-4FEF-A215-BD999A1413BE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "F1DriverSystem.Shared", "F1DriverSystem.Shared\F1DriverSystem.Shared.csproj", "{5E4A2F18-9B3C-4E12-A8F0-1C2D3E4F5A6B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "F1DriverSystem.Presenter", "F1DriverSystem.Presenter\F1DriverSystem.Presenter.csproj", "{6F5B3A29-0C4D-4F23-B901-2D3E4F5A6B7C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -48,5 +52,13 @@ Global
 		{72DE66DE-F5C3-4FEF-A215-BD999A1413BE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{72DE66DE-F5C3-4FEF-A215-BD999A1413BE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{72DE66DE-F5C3-4FEF-A215-BD999A1413BE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5E4A2F18-9B3C-4E12-A8F0-1C2D3E4F5A6B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5E4A2F18-9B3C-4E12-A8F0-1C2D3E4F5A6B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5E4A2F18-9B3C-4E12-A8F0-1C2D3E4F5A6B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5E4A2F18-9B3C-4E12-A8F0-1C2D3E4F5A6B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6F5B3A29-0C4D-4F23-B901-2D3E4F5A6B7C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6F5B3A29-0C4D-4F23-B901-2D3E4F5A6B7C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6F5B3A29-0C4D-4F23-B901-2D3E4F5A6B7C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6F5B3A29-0C4D-4F23-B901-2D3E4F5A6B7C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

@@ -1,31 +1,56 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
-using F1DriverSystem.Core;
+using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.WinFormsApp
 {
-    /// <summary>Показывает гонщиков и передаёт действия пользователя внедрённой бизнес-логике.</summary>
-    public partial class MainForm : Form
+    /// <summary>
+    /// Главное представление (View в MVP): отображает DriverDto и генерирует события для Presenter.
+    /// Не имеет прямой связи с Model или бизнес-логикой.
+    /// </summary>
+    public partial class MainForm : Form, IMainView
     {
-        private readonly ILogic logic;
+        public event EventHandler LoadDriversRequested;
+        public event EventHandler AddDriverRequested;
+        public event EventHandler EditDriverRequested;
+        public event EventHandler DeleteDriverRequested;
+        public event EventHandler FilterByTeamRequested;
+        public event EventHandler ResetFilterRequested;
+        public event EventHandler CalculateAverageRequested;
 
-        /// <summary>Инициализирует форму с внедрённой бизнес-логикой и загружает список гонщиков.</summary>
-        public MainForm(ILogic logic)
+        public MainForm()
         {
-            this.logic = logic ?? throw new ArgumentNullException(nameof(logic));
             InitializeComponent();
-            cmbFilterTeam.Items.Clear();
-            cmbFilterTeam.Items.AddRange(new object[] { "Mercedes", "Ferrari", "McLaren", "Red Bull Racing", "Racing Bulls", "Alpine", "Haas F1 Team", "Audi", "Williams", "Aston Martin", "Cadillac" });
             cmbFilterTeam.DropDownStyle = ComboBoxStyle.DropDown;
-            RefreshGrid(logic.GetAllDrivers());
         }
 
-        /// <summary>Обновляет таблицу гонщиков.</summary>
-        private void RefreshGrid(List<Driver> drivers)
+        public DriverDto SelectedDriver
+        {
+            get
+            {
+                if (dataGridViewDrivers.CurrentRow == null) return null;
+                return dataGridViewDrivers.CurrentRow.DataBoundItem as DriverDto;
+            }
+        }
+
+        public string FilterTeam
+        {
+            get { return cmbFilterTeam.Text; }
+        }
+
+        public void SetTeams(IReadOnlyList<string> teams)
+        {
+            cmbFilterTeam.Items.Clear();
+            if (teams != null)
+                cmbFilterTeam.Items.AddRange(teams.Cast<object>().ToArray());
+        }
+
+        public void ShowDrivers(IReadOnlyList<DriverDto> drivers)
         {
             dataGridViewDrivers.DataSource = null;
-            dataGridViewDrivers.DataSource = drivers;
+            dataGridViewDrivers.DataSource = drivers != null ? drivers.ToList() : new List<DriverDto>();
             dataGridViewDrivers.ReadOnly = true;
             dataGridViewDrivers.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             if (dataGridViewDrivers.Columns["Id"] != null) dataGridViewDrivers.Columns["Id"].HeaderText = "ID";
@@ -34,64 +59,63 @@ namespace F1DriverSystem.WinFormsApp
             if (dataGridViewDrivers.Columns["Points"] != null) dataGridViewDrivers.Columns["Points"].HeaderText = "Очки";
         }
 
-        /// <summary>Возвращает выбранного гонщика или null.</summary>
-        private Driver GetSelectedDriver()
+        public void ShowAveragePoints(double average)
         {
-            if (dataGridViewDrivers.CurrentRow == null) return null;
-            return dataGridViewDrivers.CurrentRow.DataBoundItem as Driver;
+            lblAvgPoints.Text = "Среднее количество очков: " + average.ToString("F2");
         }
 
-        /// <summary>Открывает диалог добавления гонщика.</summary>
+        public void ShowMessage(string message)
+        {
+            MessageBox.Show(message, "Информация", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        public void ShowError(string message)
+        {
+            MessageBox.Show(message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        public bool RequestDriverInput(DriverDto initial, out DriverDto result)
+        {
+            using (EditDriverForm form = new EditDriverForm(initial))
+            {
+                if (form.ShowDialog(this) == DialogResult.OK)
+                {
+                    result = form.DriverResult;
+                    return true;
+                }
+            }
+            result = null;
+            return false;
+        }
+
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            using (EditDriverForm form = new EditDriverForm(null))
-                if (form.ShowDialog() == DialogResult.OK)
-                {
-                    logic.AddDriver(form.DriverName, form.Team, form.Points);
-                    RefreshGrid(logic.GetAllDrivers());
-                }
+            AddDriverRequested?.Invoke(this, EventArgs.Empty);
         }
 
-        /// <summary>Открывает диалог редактирования выбранного гонщика.</summary>
         private void btnEdit_Click(object sender, EventArgs e)
         {
-            Driver selected = GetSelectedDriver();
-            if (selected == null) { MessageBox.Show("Выберите гонщика."); return; }
-            using (EditDriverForm form = new EditDriverForm(selected))
-                if (form.ShowDialog() == DialogResult.OK)
-                {
-                    logic.UpdateDriver(selected.Id, form.DriverName, form.Team, form.Points);
-                    RefreshGrid(logic.GetAllDrivers());
-                }
+            EditDriverRequested?.Invoke(this, EventArgs.Empty);
         }
 
-        /// <summary>Удаляет выбранного гонщика.</summary>
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            Driver selected = GetSelectedDriver();
-            if (selected == null) { MessageBox.Show("Выберите гонщика."); return; }
-            logic.DeleteDriver(selected.Id);
-            RefreshGrid(logic.GetAllDrivers());
+            DeleteDriverRequested?.Invoke(this, EventArgs.Empty);
         }
 
-        /// <summary>Показывает гонщиков указанной команды.</summary>
         private void btnFilter_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(cmbFilterTeam.Text))
-            { MessageBox.Show("Введите название команды."); return; }
-            RefreshGrid(logic.GetDriversByTeam(cmbFilterTeam.Text));
+            FilterByTeamRequested?.Invoke(this, EventArgs.Empty);
         }
 
-        /// <summary>Сбрасывает фильтр команды.</summary>
         private void btnResetFilter_Click(object sender, EventArgs e)
         {
-            RefreshGrid(logic.GetAllDrivers());
+            ResetFilterRequested?.Invoke(this, EventArgs.Empty);
         }
 
-        /// <summary>Показывает среднее количество очков.</summary>
         private void btnCalculateAvg_Click(object sender, EventArgs e)
         {
-            lblAvgPoints.Text = "Среднее количество очков: " + logic.CalculateAveragePoints().ToString("F2");
+            CalculateAverageRequested?.Invoke(this, EventArgs.Empty);
         }
     }
 }

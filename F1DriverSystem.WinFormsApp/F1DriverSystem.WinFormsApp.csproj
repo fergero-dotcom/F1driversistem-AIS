@@ -6,10 +6,8 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Ninject" Version="3.3.6" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\F1DriverSystem.Core\F1DriverSystem.Core.csproj" />
+    <ProjectReference Include="..\F1DriverSystem.Shared\F1DriverSystem.Shared.csproj" />
+    <ProjectReference Include="..\F1DriverSystem.Presenter\F1DriverSystem.Presenter.csproj" />
     <None Include="..\App.config" Link="App.config" />
     <Compile Update="MainForm.cs;EditDriverForm.cs">
       <SubType>Form</SubType>

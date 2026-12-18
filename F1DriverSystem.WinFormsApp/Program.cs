@@ -1,7 +1,6 @@
 using System;
 using System.Windows.Forms;
-using F1DriverSystem.Core;
-using Ninject;
+using F1DriverSystem.Presenter;
 
 namespace F1DriverSystem.WinFormsApp
 {
@@ -12,9 +11,10 @@ namespace F1DriverSystem.WinFormsApp
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            using (IKernel kernel = new StandardKernel(new SimpleConfigModule()))
+            MainForm mainForm = new MainForm();
+            using (PresenterBootstrapper.Start(mainForm))
             {
-                Application.Run(new MainForm(kernel.Get<ILogic>()));
+                Application.Run(mainForm);
             }
         }
     }
