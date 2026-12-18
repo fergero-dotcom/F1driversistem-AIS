@@ -5,6 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\F1DriverSystem.Core\F1DriverSystem.Core.csproj" />
+    <ProjectReference Include="..\F1DriverSystem.Shared\F1DriverSystem.Shared.csproj" />
+    <ProjectReference Include="..\F1DriverSystem.Presenter\F1DriverSystem.Presenter.csproj" />
     <Reference Include="System.Configuration" />
     <None Include="..\App.config" Link="App.config" />
   </ItemGroup>

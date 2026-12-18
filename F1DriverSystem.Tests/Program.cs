@@ -7,6 +7,8 @@ using System.Linq;
 using F1DriverSystem.Core;
 using F1DriverSystem.DataAccessLayer;
 using F1DriverSystem.Models;
+using F1DriverSystem.Presenter;
+using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.Tests
 {
@@ -24,6 +26,7 @@ namespace F1DriverSystem.Tests
                     RaceScenarios(new MemoryUnitOfWork(), "Unit");
                     SaveScenarios();
                     ContractScenarios();
+                    PresenterScenarios();
                     Console.WriteLine("Database integration tests NOT RUN. Use --database on Windows with SQL Server.");
                 }
                 else if (args.Length == 1 && args[0] == "--database")
@@ -183,6 +186,56 @@ namespace F1DriverSystem.Tests
                 model.Compile();
                 Check(true, "EF model compiles");
             }
+        }
+
+        private static void PresenterScenarios()
+        {
+            var unitOfWork = new MemoryUnitOfWork();
+            var logic = new Logic(unitOfWork);
+            var view = new FakeMainView();
+
+            using (var presenter = new MainPresenter(view, logic))
+            {
+                Check(view.Teams != null && view.Teams.Count > 0, "MVP Presenter sets teams");
+                Check(view.ShownDrivers != null && view.ShownDrivers.Count == 0, "MVP Presenter initial empty load");
+
+                view.NextInput = new DriverDto(0, "Шарль Леклер", "Ferrari", 100);
+                view.RaiseAdd();
+                Check(view.ShownDrivers.Count == 1 && view.ShownDrivers[0].Name == "Шарль Леклер",
+                    "MVP AddDriver updates View via Model DriversChanged event");
+
+                view.NextInput = new DriverDto(0, "Джордж Расселл", "Mercedes", 200);
+                view.RaiseAdd();
+                Check(view.ShownDrivers.Count == 2, "MVP second AddDriver updates View");
+
+                view.SelectedDriver = view.ShownDrivers[0];
+                view.NextInput = new DriverDto(view.SelectedDriver.Id, "Шарль Леклер", "Ferrari", 150);
+                view.RaiseEdit();
+                Check(view.ShownDrivers[0].Points == 150, "MVP EditDriver updates View");
+
+                view.FilterTeam = "Ferrari";
+                view.RaiseFilter();
+                Check(view.ShownDrivers.Count == 1 && view.ShownDrivers[0].Team == "Ferrari", "MVP FilterByTeam");
+
+                view.RaiseResetFilter();
+                Check(view.ShownDrivers.Count == 2, "MVP ResetFilter");
+
+                view.RaiseCalculateAverage();
+                Check(view.ShownAverage.HasValue && Math.Abs(view.ShownAverage.Value - 175.0) < 0.001,
+                    "MVP CalculateAverage");
+
+                view.SelectedDriver = null;
+                view.RaiseDelete();
+                Check(!string.IsNullOrEmpty(view.LastMessage), "MVP Delete without selection shows message");
+
+                view.SelectedDriver = view.ShownDrivers[0];
+                view.RaiseDelete();
+                Check(view.ShownDrivers.Count == 1, "MVP DeleteDriver updates View");
+            }
+
+            int countAfterDispose = view.ShowDriversCount;
+            logic.AddDriver("Макс Ферстаппен", "Red Bull Racing", 300);
+            Check(view.ShowDriversCount == countAfterDispose, "MVP Dispose unsubscribes from Model events");
         }
 
         private sealed class MappingContext : DBContext
